@@ -3,204 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172b1c">
-  <meta name="description" content="Towns – původní online strategie, ve které hráči stavěli a tvořili vlastní města. Hra je nyní mimo provoz.">
-  <title>Towns — online strategy game</title>
+  <meta name="theme-color" content="#183522">
+  <meta name="description" content="Towns – Vytvářejte vlastní svět! Původní online strategie fungovala v letech 2007–2016.">
+  <title>Towns.cz – Vytvářejte vlastní svět!</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/townsgame/Towns4/9c238758ff3b8aa445471beb10a90996392ce897/ui/image/logo/16xA_favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff7e2; background: #254c36; }
-    body { margin: 0; min-height: 100vh; min-height: 100svh; overflow-x: hidden; }
-    .landscape { position: fixed; inset: 0; overflow: hidden; background: #244b36 url("./wallpaper.jpg") center / cover no-repeat; cursor: grab; touch-action: none; }
-    .landscape:active { cursor: grabbing; }
-    .landscape:focus-visible { outline: 2px solid #fff4bb; outline-offset: -5px; }
-    .world { position: absolute; top: 50%; left: 50%; width: max(100vw, 177.778vh); aspect-ratio: 16/9; transform: translate(-50%, -50%); will-change: transform; }
-    .world img { width: 100%; height: 100%; display: block; object-fit: cover; filter: saturate(.88) brightness(.92); user-select: none; pointer-events: none; }
-    #effects { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
-    .shade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 49%, #10201cda 0%, #14211da8 23%, #17271d45 55%, #101d1440 80%), linear-gradient(to bottom, #111e1455, transparent 20%, transparent 76%, #111e14a6); }
-    .page { position: relative; z-index: 1; display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; min-height: 100svh; padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); pointer-events: none; }
-    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    button, a { pointer-events: auto; }
-    button { font: inherit; color: inherit; cursor: pointer; }
-    .control { border: 1px solid #efe9ce54; background: #15291bc7; min-height: 42px; border-radius: 6px; padding: 8px 13px; font-size: 13px; font-weight: 600; letter-spacing: .03em; display: inline-flex; gap: 9px; align-items: center; transition: background .2s, border-color .2s; }
-    .control:hover { background: #293d27; border-color: #e7d5a5; }
-    .control:focus-visible, a:focus-visible { outline: 2px solid #ffe4a0; outline-offset: 4px; }
-    .control-icon { font-size: 16px; line-height: 1; }
-    .hero { display: grid; align-content: center; justify-items: center; text-align: center; margin: auto; padding: 40px 10px 52px; width: min(100%, 680px); }
-    .crest { color: #efd68f; width: 62px; height: 50px; display: grid; place-items: center; filter: drop-shadow(0 3px 4px #07120d7f); margin: 0 0 16px; }
-    .crest span { position: relative; display: block; width: 38px; height: 30px; border: 2px solid currentColor; border-top: 0; background: linear-gradient(90deg, transparent 43%, currentColor 43%, currentColor 57%, transparent 57%) center bottom / 100% 11px no-repeat; clip-path: polygon(0 0,20% 0,20% 20%,40% 20%,40% 0,60% 0,60% 20%,80% 20%,80% 0,100% 0,100% 100%,0 100%); background-color: #efd68f24; }
-    .crest span:before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: repeating-linear-gradient(90deg,currentColor 0 19%,transparent 19% 40%); }
-    h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: clamp(5.5rem, 11vw, 10.2rem); letter-spacing: -.075em; line-height: .87; margin: 0; color: #fff4d5; text-shadow: 0 2px 0 #745f3a, 0 8px 36px #071910d0; }
-    .category { font-size: clamp(.72rem, 1.8vw, .87rem); font-weight: 650; color: #f0d99c; margin: 25px 0 0; letter-spacing: .16em; text-transform: uppercase; }
-    .rule { width: 90px; height: 1px; background: linear-gradient(90deg, transparent, #e6d29a, transparent); margin: 24px auto 22px; }
-    .message { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.3rem, 3vw, 1.85rem); line-height: 1.35; color: #fff9e9; margin: 0 0 11px; text-shadow: 0 2px 12px #08130b; }
-    .detail { max-width: 430px; margin: 0; color: #f4eddd; line-height: 1.7; font-size: clamp(.9rem, 2.2vw, 1.02rem); text-shadow: 0 2px 8px #08130b; }
-    .archive { display: inline-flex; align-items: center; gap: 8px; color: #f6e4ad; font-size: .83rem; text-decoration: none; border-bottom: 1px solid #f6e4ad69; padding: 10px 0 4px; margin-top: 22px; }
-    .archive:hover { color: white; border-color: white; }
-    footer { color: #f4eedb; font-size: 12px; font-weight: 500; text-shadow: 0 2px 6px #051008; }
-    .hint { margin: 0; }
-    .credit { margin: 0; }
-    @media (max-width: 540px) {
-      .page { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
-      .hero { padding: 34px 4px 42px; }
-      h1 { font-size: clamp(4.5rem, 18vw, 6.8rem); }
-      .shade { background: radial-gradient(ellipse at 50% 48%, #101c17eb 0%, #15231bb5 29%, #16261c45 72%), linear-gradient(0deg,#101d1488,transparent 25%,transparent 75%,#101d1455); }
-      .hint { max-width: 180px; line-height: 1.4; }
-      .credit { text-align: right; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .world{will-change: auto} }
-    [hidden] { display: none !important; }
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;font-family:Roboto,"Trebuchet MS",Arial,sans-serif;color:#fff;background:#254b35}
+    body{margin:0;min-height:100vh;min-height:100svh;overflow-x:hidden}
+    .landscape{position:fixed;inset:0;overflow:hidden;background:#254b35 url('./wallpaper.jpg') center/cover no-repeat;cursor:grab;touch-action:none}
+    .landscape:active{cursor:grabbing}
+    .landscape:focus-visible{outline:2px solid #fff4bb;outline-offset:-5px}
+    .world{position:absolute;top:50%;left:50%;width:max(100vw,177.778vh);aspect-ratio:16/9;transform:translate(-50%,-50%);will-change:transform}
+    .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 2.4s ease-in-out;pointer-events:none;user-select:none;filter:saturate(1.03) contrast(1.04)}
+    .scene.visible{opacity:1}
+    #effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity 2.4s ease-in-out}
+    .shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 49%,#101b16cf 0%,#14231b99 20%,#17271e36 49%,#14281c05 73%),linear-gradient(to bottom,#0b171d69,transparent 19%,transparent 80%,#09190e7a)}
+    .page{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));pointer-events:none}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{justify-content:flex-end}
+    button,a{pointer-events:auto}
+    .control{font:500 13px Roboto,"Trebuchet MS",Arial,sans-serif;color:#fff;border:1px solid #ffffff73;background:#172b20c2;padding:10px 14px;min-height:40px;border-radius:4px;cursor:pointer}
+    .control:hover{background:#263e2b;border-color:#fff}
+    .control:focus-visible,a:focus-visible{outline:2px solid #ffe4a0;outline-offset:4px}
+    .hero{display:grid;align-content:center;justify-items:center;text-align:center;margin:auto;padding:35px 8px 48px;width:min(100%,650px)}
+    .emblem{display:block;width:clamp(94px,13vw,144px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 5px 13px #071709d0);margin-bottom:20px}
+    h1{margin:0;line-height:1;width:min(100%,420px);color:white;font-size:clamp(48px,10vw,90px);font-weight:700;text-shadow:0 3px 15px #101a13}
+    h1 img{display:block;width:100%;height:auto;filter:brightness(1.21) drop-shadow(0 3px 3px #101c13) drop-shadow(0 5px 18px #091b10a8)}
+    .claim{font-size:clamp(1.36rem,3.8vw,2.1rem);line-height:1.28;font-weight:700;margin:22px 0 19px;color:#fffbef;text-shadow:0 2px 6px #101c12}
+    .detail{max-width:440px;margin:0;color:#fffaef;font-weight:400;font-size:clamp(.93rem,2.3vw,1.05rem);line-height:1.62;text-shadow:0 2px 6px #08130b}
+    .archive{display:inline-flex;align-items:center;gap:6px;color:#f4e3ac;font-size:.86rem;text-decoration:none;border-bottom:1px solid #f4e3ac73;padding:7px 0 3px;margin-top:20px}.archive:hover{color:white;border-color:white}
+    footer{font-size:12px;font-weight:500;color:#fff;text-shadow:0 2px 6px #07120b}.hint,.credit{margin:0}.credit{text-align:right}
+    @media(max-width:540px){.page{padding:max(15px,env(safe-area-inset-top)) 15px max(16px,env(safe-area-inset-bottom))}.hero{padding:22px 3px 34px}.emblem{margin-bottom:17px}.claim{margin:18px 0 13px}.shade{background:radial-gradient(ellipse at 50% 49%,#101e17df 0%,#15251baa 28%,#14281c45 65%),linear-gradient(0deg,#101d1488,transparent 20%,transparent 80%,#101d1455)}.hint{max-width:170px;line-height:1.4}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.world{will-change:auto}}
+    [hidden]{display:none!important}
   </style>
 </head>
 <body>
   <div class="landscape" id="landscape" tabindex="0" role="region" aria-label="Interaktivní mapa Towns – šipkami nebo tažením posouváte krajinu">
     <div class="world" id="world">
-      <img src="./wallpaper.jpg" width="1920" height="1080" alt="" draggable="false" id="map">
+      <img class="scene visible" src="./wallpaper.jpg" width="1920" height="1080" alt="" draggable="false" id="map">
+      <img class="scene" width="1920" height="1080" alt="" draggable="false" id="map2">
       <canvas id="effects" width="1920" height="1080" aria-hidden="true"></canvas>
     </div>
   </div>
   <div class="shade" aria-hidden="true"></div>
   <div class="page">
-    <header>
-      <button class="control" id="language" type="button" aria-label="Switch to English" hidden>EN</button>
-      <button class="control" id="motion" type="button" aria-pressed="false" hidden><span class="control-icon" aria-hidden="true">Ⅱ</span><span id="motionText">Zastavit pohyb</span></button>
-    </header>
+    <header><button class="control" id="language" type="button" aria-label="Switch to English" hidden>EN</button></header>
     <main class="hero">
-      <div class="crest" aria-hidden="true"><span></span></div>
-      <h1>Towns</h1>
-      <p class="category" id="category">Online strategie od roku 2007</p>
-      <div class="rule" aria-hidden="true"></div>
-      <p class="message" id="message">Města zatím odpočívají.</p>
-      <p class="detail" id="detail">Původní hra je nyní mimo provoz. Rádi bychom ji v budoucnu oživili.</p>
+      <img class="emblem" src="https://raw.githubusercontent.com/townsgame/Towns4/9c238758ff3b8aa445471beb10a90996392ce897/ui/image/logo/512A.png" width="512" height="512" alt="" draggable="false">
+      <h1><img id="wordmark" src="https://raw.githubusercontent.com/townsgame/Towns4/9c238758ff3b8aa445471beb10a90996392ce897/core/html/img/logo2.png" width="364" height="100" alt="Towns.cz" draggable="false"></h1>
+      <p class="claim" id="claim">Vytvářejte vlastní svět!</p>
+      <p class="detail" id="detail">Online hra Towns fungovala v letech 2007–2016. Nyní je mimo provoz. Rádi bychom ji v budoucnu oživili.</p>
       <a id="archive" class="archive" href="https://github.com/townsgame">Archiv projektu <span aria-hidden="true">↗</span></a>
     </main>
-    <footer>
-      <p class="hint" id="hint" hidden>Tažením prozkoumejte svět</p>
-      <p class="credit" id="credit">Towns 4 · původní krajina 2014</p>
-    </footer>
+    <footer><p class="hint" id="hint" hidden>Tažením prozkoumejte svět</p><p class="credit" id="credit">Towns 4 · původní herní krajiny</p></footer>
   </div>
   <script>
-    (() => {
-      "use strict";
-      const $ = id => document.getElementById(id);
-      const landscape = $("landscape"), world = $("world"), map = $("map");
-      const canvas = $("effects"), ctx = canvas.getContext("2d");
-      const motion = $("motion"), langButton = $("language"), reduced = matchMedia("(prefers-reduced-motion: reduce)");
-      const copy = {
-        cs: {category:"Online strategie od roku 2007", message:"Města zatím odpočívají.", detail:"Původní hra je nyní mimo provoz. Rádi bychom ji v budoucnu oživili.", archive:"Archiv projektu", hint:"Tažením prozkoumejte svět", credit:"Towns 4 · původní krajina 2014", pause:"Zastavit pohyb", play:"Spustit pohyb", map:"Interaktivní mapa Towns – šipkami nebo tažením posouváte krajinu"},
-        en: {category:"Online strategy game since 2007", message:"The towns are resting for now.", detail:"The original game is currently offline. We hope to bring it back one day.", archive:"Project archive", hint:"Drag to explore the world", credit:"Towns 4 · original landscape, 2014", pause:"Pause motion", play:"Resume motion", map:"Interactive Towns map – drag or use the arrow keys to explore"}
-      };
-      let lang = navigator.language.toLowerCase().startsWith("cs") ? "cs" : "en", paused = reduced.matches;
-      try { lang = localStorage.getItem("towns-language") || lang; } catch {}
-      if (!copy[lang]) lang = "cs";
-      function updateLanguage() {
-        const c = copy[lang];
-        document.documentElement.lang = lang;
-        for (const id of ["category","message","detail","hint","credit"]) $(id).textContent = c[id];
-        $("archive").firstChild.textContent = c.archive + " ";
-        landscape.setAttribute("aria-label", c.map);
-        langButton.textContent = lang === "cs" ? "EN" : "CZ";
-        langButton.setAttribute("aria-label", lang === "cs" ? "Switch to English" : "Přepnout do češtiny");
-        $("motionText").textContent = paused ? c.play : c.pause;
-        motion.setAttribute("aria-pressed", String(paused));
-        motion.firstElementChild.textContent = paused ? "▶" : "Ⅱ";
-      }
-      langButton.hidden = motion.hidden = $("hint").hidden = false;
-      langButton.addEventListener("click", () => { lang = lang === "cs" ? "en" : "cs"; try {localStorage.setItem("towns-language", lang);} catch {} updateLanguage(); });
-      let vw, vh, ww, wh, x = 0, y = 0, px = 0, py = 0, sx = 0, sy = 0, drag = null, frame = 0, time = 0, prev = 0;
-      const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-      const limits = () => [(ww-vw)/2, (wh-vh)/2];
-      function constrain() { const [mx,my] = limits(); x = clamp(x,-mx,mx); y = clamp(y,-my,my); }
-      function resize() {
-        vw = landscape.clientWidth; vh = landscape.clientHeight;
-        ww = Math.max(vw, vh*16/9)*1.13; wh = ww*9/16;
-        world.style.width = ww + "px"; world.style.height = wh + "px"; constrain(); position(!paused);
-      }
-      function position(animate = false) {
-        const [mx,my] = limits();
-        const tx = clamp(x + px,-mx,mx), ty = clamp(y + py,-my,my);
-        if (animate) { sx += (tx-sx)*.075; sy += (ty-sy)*.075; } else {sx=tx;sy=ty;}
-        world.style.transform = "translate3d(calc(-50% + " + sx.toFixed(2) + "px),calc(-50% + " + sy.toFixed(2) + "px),0)";
-      }
-      let seed = 193;
-      const rand = () => (seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-      const ripples = [], pulses = [];
-      function initWater() {
-        if (!ctx || !map.naturalWidth) return;
-        try {
-          const sample = document.createElement("canvas"); sample.width = 480; sample.height = 270;
-          const sc = sample.getContext("2d", {willReadFrequently:true}); sc.drawImage(map,0,0,480,270);
-          const data = sc.getImageData(0,0,480,270).data;
-          const water = (a,b) => {
-            const i = (Math.floor(b)*480+Math.floor(a))*4;
-            return data[i+2] > 145 && data[i+2] > data[i+1]*1.17 && data[i+2] > data[i]*1.22;
-          };
-          for (let i=0;i<1800 && ripples.length<100;i++) {
-            const a=10+rand()*460, b=10+rand()*250;
-            if (water(a,b)&&water(a-5,b)&&water(a+5,b)&&water(a,b-2)&&water(a,b+2)) {
-              ripples.push({x:a*4,y:b*4, phase:rand()*Math.PI*2, length:8+rand()*22, rate:.7+rand()*.5});
-            }
-          }
-        } catch { /* The static scene and camera remain available. */ }
-      }
-      if (map.complete) initWater(); else map.addEventListener("load",initWater,{once:true});
-      function draw(t) {
-        if (!ctx) return;
-        ctx.clearRect(0,0,1920,1080);
-        // Slight, location-aware reflections, never painted across buildings.
-        ctx.lineWidth = 1.4; ctx.lineCap = "round";
-        for (const p of ripples) {
-          const wave = Math.sin(t*p.rate+p.phase); const alpha = Math.pow(Math.max(0,wave),2)*.24;
-          if (!alpha) continue;
-          ctx.strokeStyle = "rgba(226,246,255,"+alpha+")";
-          ctx.beginPath(); ctx.moveTo(p.x-p.length/2,p.y);ctx.quadraticCurveTo(p.x,p.y-2,p.x+p.length/2,p.y);ctx.stroke();
-        }
-        // A small flock crosses the world slowly.
-        for(let i=0;i<5;i++){
-          const bx = ((t*15+i*29)%2050)-70, by=130+i*12+Math.sin(t*.2+i)*13;
-          const flap=3.5+Math.sin(t*5+i)*2.5;
-          ctx.strokeStyle="rgba(246,239,213,.55)";ctx.lineWidth=1.5;
-          ctx.beginPath();ctx.moveTo(bx-7,by-flap);ctx.quadraticCurveTo(bx-3,by-5,bx,by);ctx.quadraticCurveTo(bx+3,by-5,bx+7,by-flap);ctx.stroke();
-        }
-        for(let i=pulses.length-1;i>=0;i--){
-          const p=pulses[i], age=t-p.time;if(age>1.3){pulses.splice(i,1);continue;}
-          ctx.beginPath();ctx.ellipse(p.x,p.y,5+age*32,3+age*16,0,0,Math.PI*2);
-          ctx.strokeStyle="rgba(255,230,153,"+((1-age/1.3)*.65)+")";ctx.lineWidth=1.8;ctx.stroke();
-        }
-      }
-      function tick(now) {
-        if(paused || document.hidden){frame=0;prev=0;return;}
-        time+=Math.min(.05,prev?(now-prev)/1000:0);prev=now;
-        position(true);draw(time);frame=requestAnimationFrame(tick);
-      }
-      function start(){if(!frame&&!paused&&!document.hidden)frame=requestAnimationFrame(tick);}
-      function setPaused(value){paused=value; if(paused){cancelAnimationFrame(frame);frame=0;prev=0;px=py=0;position();ctx?.clearRect(0,0,1920,1080);}else start();updateLanguage();}
-      motion.addEventListener("click",()=>setPaused(!paused));
-      reduced.addEventListener("change",e=>setPaused(e.matches));
-      document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;prev=0;}else start();});
-      window.addEventListener("resize",resize);
-      landscape.addEventListener("pointerdown",e=>{
-        if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:x,startY:y,moved:false};px=py=0;landscape.setPointerCapture(e.pointerId);
-      });
-      landscape.addEventListener("pointermove",e=>{
-        if(drag&&drag.id===e.pointerId){
-          const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved ||= Math.abs(dx)+Math.abs(dy)>5;
-          x=drag.startX+dx;y=drag.startY+dy;constrain();position();
-        }else if(!paused && e.pointerType==="mouse"){px=(e.clientX/vw-.5)*-34;py=(e.clientY/vh-.5)*-24;}
-      });
-      landscape.addEventListener("pointerleave",()=>{if(!drag){px=py=0;}});
-      function end(e,selected) {
-        if(!drag||drag.id!==e.pointerId)return;
-        if(selected&&!drag.moved&&!paused){
-          const r=world.getBoundingClientRect();pulses.push({x:(e.clientX-r.left)/r.width*1920,y:(e.clientY-r.top)/r.height*1080,time});if(pulses.length>12)pulses.shift();
-        }
-        drag=null;
-      }
-      landscape.addEventListener("pointerup",e=>end(e,true));landscape.addEventListener("pointercancel",e=>end(e,false));landscape.addEventListener("lostpointercapture",e=>end(e,false));
-      landscape.addEventListener("keydown",e=>{
-        const moves={ArrowLeft:[50,0],ArrowRight:[-50,0],ArrowUp:[0,50],ArrowDown:[0,-50]};
-        if(moves[e.key]){e.preventDefault();x+=moves[e.key][0];y+=moves[e.key][1];constrain();position();}
-        if(e.key==="Home"){e.preventDefault();x=y=px=py=0;position();}
-      });
+    (()=>{
+      'use strict';
+      const $=id=>document.getElementById(id),landscape=$('landscape'),world=$('world'),map=$('map'),map2=$('map2'),canvas=$('effects'),ctx=canvas.getContext('2d'),langButton=$('language'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+      const copy={cs:{claim:'Vytvářejte vlastní svět!',detail:'Online hra Towns fungovala v letech 2007–2016. Nyní je mimo provoz. Rádi bychom ji v budoucnu oživili.',archive:'Archiv projektu',hint:'Tažením prozkoumejte svět',credit:'Towns 4 · původní herní krajiny',map:'Interaktivní mapa Towns – šipkami nebo tažením posouváte krajinu'},en:{claim:'Create your own world!',detail:'The online game Towns ran from 2007 to 2016. It is currently offline. We hope to bring it back one day.',archive:'Project archive',hint:'Drag to explore the world',credit:'Towns 4 · original game landscapes',map:'Interactive Towns map – drag or use the arrow keys to explore'}};
+      let lang='cs';try{lang=localStorage.getItem('towns-language')||lang}catch{}if(!copy[lang])lang='cs';
+      function updateLanguage(){const c=copy[lang];document.documentElement.lang=lang;document.title=lang==='cs'?'Towns.cz – Vytvářejte vlastní svět!':'Towns.cz – Create your own world!';for(const id of ['claim','detail','hint','credit'])$(id).textContent=c[id];$('archive').firstChild.textContent=c.archive+' ';landscape.setAttribute('aria-label',c.map);langButton.textContent=lang==='cs'?'EN':'CZ';langButton.setAttribute('aria-label',lang==='cs'?'Switch to English':'Přepnout do češtiny')}
+      langButton.hidden=$('hint').hidden=false;langButton.addEventListener('click',()=>{lang=lang==='cs'?'en':'cs';try{localStorage.setItem('towns-language',lang)}catch{}updateLanguage()});
+      // Actual archived lossless in-game map, pinned at the original Towns4 revision.
+      let ready=false,scene=0,sceneTime=0;
+      map2.addEventListener('load',()=>{ready=true});
+      map2.src='https://raw.githubusercontent.com/townsgame/Towns4/9c238758ff3b8aa445471beb10a90996392ce897/core/html/img/map.png';
+      if(map2.complete&&map2.naturalWidth)ready=true;
+      function selectScene(index){scene=index;map2.classList.toggle('visible',index===1);canvas.style.opacity=index===0?'1':'0'}
+      let vw,vh,ww,wh,x=0,y=0,px=0,py=0,sx=0,sy=0,drag=null,frame=0,time=0,prev=0,motionReduced=reduced.matches;
+      const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),limits=()=>[(ww-vw)/2,(wh-vh)/2];
+      function constrain(){const[mx,my]=limits();x=clamp(x,-mx,mx);y=clamp(y,-my,my)}
+      function resize(){vw=landscape.clientWidth;vh=landscape.clientHeight;ww=Math.max(vw,vh*16/9)*1.055;wh=ww*9/16;world.style.width=ww+'px';world.style.height=wh+'px';constrain();position()}
+      function position(animate=false){const[mx,my]=limits(),ambientX=animate&&!drag?Math.sin(time*.12)*12:0,ambientY=animate&&!drag?Math.cos(time*.1)*7:0,tx=clamp(x+px+ambientX,-mx,mx),ty=clamp(y+py+ambientY,-my,my);if(animate){sx+=(tx-sx)*.055;sy+=(ty-sy)*.055}else{sx=tx;sy=ty}world.style.transform='translate3d(calc(-50% + '+sx.toFixed(2)+'px),calc(-50% + '+sy.toFixed(2)+'px),0)'}
+      let seed=193;const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296,ripples=[],pulses=[];
+      function initWater(){if(!ctx||!map.naturalWidth)return;try{const sample=document.createElement('canvas');sample.width=480;sample.height=270;const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(map,0,0,480,270);const data=sc.getImageData(0,0,480,270).data,water=(a,b)=>{const i=(Math.floor(b)*480+Math.floor(a))*4;return data[i+2]>145&&data[i+2]>data[i+1]*1.17&&data[i+2]>data[i]*1.22};for(let i=0;i<1800&&ripples.length<90;i++){const a=10+rand()*460,b=10+rand()*250;if(water(a,b)&&water(a-5,b)&&water(a+5,b)&&water(a,b-2)&&water(a,b+2))ripples.push({x:a*4,y:b*4,phase:rand()*Math.PI*2,length:8+rand()*22,rate:.7+rand()*.5})}}catch{}}
+      if(map.complete)initWater();else map.addEventListener('load',initWater,{once:true});
+      function draw(t){if(!ctx)return;ctx.clearRect(0,0,1920,1080);ctx.lineWidth=1.2;ctx.lineCap='round';for(const p of ripples){const alpha=Math.pow(Math.max(0,Math.sin(t*p.rate+p.phase)),2)*.22;if(!alpha)continue;ctx.strokeStyle='rgba(226,246,255,'+alpha+')';ctx.beginPath();ctx.moveTo(p.x-p.length/2,p.y);ctx.quadraticCurveTo(p.x,p.y-2,p.x+p.length/2,p.y);ctx.stroke()}for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],age=t-p.time;if(age>1.3){pulses.splice(i,1);continue}ctx.beginPath();ctx.ellipse(p.x,p.y,5+age*32,3+age*16,0,0,Math.PI*2);ctx.strokeStyle='rgba(255,230,153,'+((1-age/1.3)*.65)+')';ctx.lineWidth=1.8;ctx.stroke()}}
+      function tick(now){if(motionReduced||document.hidden){frame=0;prev=0;return}const delta=Math.min(.05,prev?(now-prev)/1000:0);time+=delta;prev=now;if(ready&&!drag){sceneTime+=delta;if(sceneTime>=18){sceneTime=0;selectScene(1-scene)}}position(true);draw(time);frame=requestAnimationFrame(tick)}
+      function start(){if(!frame&&!motionReduced&&!document.hidden)frame=requestAnimationFrame(tick)}
+      function setReduced(value){motionReduced=value;if(value){cancelAnimationFrame(frame);frame=0;prev=0;px=py=0;position();ctx?.clearRect(0,0,1920,1080)}else start()}
+      reduced.addEventListener('change',e=>setReduced(e.matches));document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;prev=0}else start()});window.addEventListener('resize',resize);
+      landscape.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:x,startY:y,moved:false};px=py=0;landscape.setPointerCapture(e.pointerId)});
+      landscape.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved||=Math.abs(dx)+Math.abs(dy)>5;x=drag.startX+dx;y=drag.startY+dy;constrain();position()}else if(!motionReduced&&e.pointerType==='mouse'){px=(e.clientX/vw-.5)*-34;py=(e.clientY/vh-.5)*-24}});
+      landscape.addEventListener('pointerleave',()=>{if(!drag)px=py=0});function end(e,selected){if(!drag||drag.id!==e.pointerId)return;if(selected&&!drag.moved&&!motionReduced&&scene===0){const r=world.getBoundingClientRect();pulses.push({x:(e.clientX-r.left)/r.width*1920,y:(e.clientY-r.top)/r.height*1080,time});if(pulses.length>12)pulses.shift()}drag=null}landscape.addEventListener('pointerup',e=>end(e,true));landscape.addEventListener('pointercancel',e=>end(e,false));landscape.addEventListener('lostpointercapture',e=>end(e,false));landscape.addEventListener('keydown',e=>{const moves={ArrowLeft:[50,0],ArrowRight:[-50,0],ArrowUp:[0,50],ArrowDown:[0,-50]};if(moves[e.key]){e.preventDefault();x+=moves[e.key][0];y+=moves[e.key][1];constrain();position()}if(e.key==='Home'){e.preventDefault();x=y=px=py=0;position()}});
       updateLanguage();resize();start();
     })();
   </script>
